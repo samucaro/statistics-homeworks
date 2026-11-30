@@ -12,6 +12,7 @@ published with GitHub Pages.
 | 5 | Ex. 1: Riemann vs Lebesgue numerical integration. Ex. 2: numerical computation of the normal CDF (Liouville, erf) | [`hw5/`](hw5/) |
 | 6 | Contingency tables, marginal/conditional frequencies, expected counts, χ² test and p-value; independence vs causality | [`hw6/`](hw6/) |
 | 7 | Modes of convergence (a.s., probability, L², distribution), LLN/CLT and √n; conditional probability, Bayes' theorem, prior/likelihood/posterior | [`hw7/`](hw7/) |
+| 8 | Correlation and regression: least squares, both regression lines, r = geometric mean of the slopes, independence ⇒ uncorrelation | [`hw8/`](hw8/) |
 
 ## Structure
 

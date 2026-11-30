@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HW8 · Correlation and Regression</title>
+<meta name="description" content="Correlation and its relationship with regression: least-squares solution for a and b, both regression lines, r as the geometric mean of the regression slopes, and the proof that independence implies uncorrelation.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="css/hw8.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <div class="crumb"><a href="../">Statistics · Homeworks</a> / HW8</div>
+  <h1>Homework 8 — Correlation and regression</h1>
+  <p class="lead">Statistics · MSc in Cybersecurity, Sapienza University of Rome · A.A. 2026/27</p>
+  <nav class="toc">
+    <a href="#correlation">1. Correlation</a><a href="#regression">2. The regression problem</a><a href="#geomean">3. r and the two slopes</a>
+    <a href="#lab">4. Analysis</a><a href="#independence">5. Independence ⇒ uncorrelation</a><a href="#security">6. Security reading</a>
+    <a href="#conclusions">7. Conclusions</a><a href="#refs">References</a>
+  </nav>
+  <p style="font-size:.85rem">
+    Legend: <span class="tag req">required</span> asked by the assignment ·
+    <span class="tag ours">extension</span> my addition
+  </p>
+</header>
+
+<!-- ======================================================================= -->
+<h2 id="correlation">1. Correlation <span class="tag req">required</span></h2>
+<p><b>Why.</b> In HW6 we measured association between categorical variables. For two numerical variables the simplest question is: when X is above its mean,
+does Y tend to be above its mean too? The <b>covariance</b> answers in the units of the data; the <b>correlation</b> removes the units.</p>
+<div class="formula-box">
+<span class="lbl">population (random variables)</span><br>
+Cov(X, Y) = E[(X − μₓ)(Y − μ_y)] = E[XY] − E[X]E[Y],      ρ = Cov(X, Y) / (σₓ σ_y)<br>
+<span class="lbl">sample of n pairs (xᵢ, yᵢ)</span><br>
+Sxx = Σ(xᵢ − x̄)²,   Syy = Σ(yᵢ − ȳ)²,   Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ),      r = Sxy / √(Sxx · Syy) = (1/n) Σ zₓᵢ · z_yᵢ
+</div>
+<p><b>Properties.</b></p>
+<ul>
+<li><b>−1 ≤ r ≤ 1.</b> By the Cauchy–Schwarz inequality, (Σ uᵢvᵢ)² ≤ (Σ uᵢ²)(Σ vᵢ²) with uᵢ = xᵢ − x̄, vᵢ = yᵢ − ȳ, so Sxy² ≤ Sxx·Syy. Equality holds iff
+the centred vectors are proportional, i.e. iff all points lie on one straight line: |r| = 1 ⇔ exact linear relation.</li>
+<li><b>Geometry.</b> r is the cosine of the angle between the centred vectors u = (xᵢ − x̄) and v = (yᵢ − ȳ) in ℝⁿ: r = u·v / (‖u‖‖v‖). Uncorrelated means orthogonal
+(the same picture as the √n argument of HW7).</li>
+<li><b>Invariance.</b> r does not change under X → αX + β, Y → γY + δ with α, γ &gt; 0 (changing units, e.g. inches to cm); it changes sign if one of α, γ is negative.
+It is symmetric: r(X, Y) = r(Y, X).</li>
+<li><b>Limits.</b> r measures only <b>linear</b> association: Y = X² on a symmetric interval gives r ≈ 0 although Y is a function of X. It is sensitive to outliers
+(Anscombe below). The rank (Spearman) correlation, the Pearson correlation of the ranks, measures monotone association and is robust to extreme values.</li>
+</ul>
+
+<!-- ======================================================================= -->
+<h2 id="regression">2. The regression problem: finding a and b <span class="tag req">required</span></h2>
+<p><b>Why.</b> Correlation says how strongly X and Y are linearly related; <b>regression</b> gives the line to predict one from the other. The least-squares line
+of Y on X is the line ŷ = a + b·x that minimises the sum of squared <i>vertical</i> errors:</p>
+<div class="formula-box">Q(a, b) = Σᵢ (yᵢ − a − b·xᵢ)²   →   min over (a, b)</div>
+<div class="proof">
+<b>Solution.</b> Q is a convex quadratic in (a, b); set both partial derivatives to zero (the <i>normal equations</i>).<br>
+① ∂Q/∂a = −2 Σ (yᵢ − a − b xᵢ) = 0  ⇒  n·a = Σyᵢ − b Σxᵢ  ⇒  <b>a = ȳ − b·x̄</b>   (the line passes through (x̄, ȳ))<br>
+② Substitute a: yᵢ − a − b xᵢ = (yᵢ − ȳ) − b (xᵢ − x̄), so Q(b) = Syy − 2b·Sxy + b²·Sxx<br>
+③ dQ/db = −2 Sxy + 2b Sxx = 0  ⇒  <b>b = Sxy / Sxx</b> = sₓᵧ / sₓ² = r · s_y / sₓ;   d²Q/db² = 2 Sxx &gt; 0, so it is a minimum<br>
+④ Minimum value: SSE = Syy − Sxy²/Sxx = Syy (1 − r²).  Hence <b>R² = 1 − SSE/SST = r²</b> (SST = Syy): the share of the variance of y explained by the line.
+<span class="qed">∎</span></div>
+<p>In standard units the line is simply <b>ẑ_y = r · zₓ</b>: the predicted y is r standard deviations from its mean for every standard deviation of x. Since |r| ≤ 1,
+predictions are always closer to the mean than the predictor is — the <b>regression to the mean</b> that gave the method its name (Galton, below).</p>
+<p><b>The second line.</b> Predicting x from y is a different problem: minimise the <i>horizontal</i> errors Σ(xᵢ − a′ − b′yᵢ)². Exchanging the roles of x and y
+in the derivation gives</p>
+<div class="formula-box"><b>b′ = Sxy / Syy</b> = r · sₓ / s_y,      <b>a′ = x̄ − b′·ȳ</b>,      x̂ = a′ + b′·y</div>
+<p>The two lines are different unless |r| = 1. Both pass through (x̄, ȳ); when r = 0 they are horizontal (ŷ = ȳ) and vertical (x̂ = x̄): knowing one variable does not
+help predict the other. Note that b′ is <i>not</i> 1/b: inverting the line of Y on X would give slope 1/b, while b′ = r²/b is smaller in absolute value.</p>
+
+<!-- ======================================================================= -->
+<h2 id="geomean">3. r is the geometric mean of the two regression slopes <span class="tag req">required</span></h2>
+<div class="proof">
+b · b′ = (Sxy / Sxx) · (Sxy / Syy) = Sxy² / (Sxx · Syy) = <b>r²</b>.<br>
+b and b′ have the same sign as Sxy, hence the same sign as r. Therefore
+<div class="formula-box key" style="margin:8px 0">r = sign(b) · √(b · b′)</div>
+the geometric mean of the two regression coefficients, with their common sign. <span class="qed">∎</span>
+</div>
+<p>Equivalently, with b = r·s_y/sₓ and b′ = r·sₓ/s_y the standard deviations cancel in the product. The analysis below verifies the identity numerically on every dataset.</p>
+
+<!-- ======================================================================= -->
+<h2 id="lab">4. Analysis on a dataset <span class="tag req">required</span></h2>
+<div class="card">
+  <div class="controls">
+    <label>Dataset<select id="ds"></select></label>
+    <label id="opt-ans" hidden>Set<select id="ans-set"><option>I</option><option>II</option><option>III</option><option>IV</option></select></label>
+    <label id="opt-nsl" hidden>Pair of features<select id="nsl-pair"></select></label>
+    <span id="opt-synth" hidden class="controls">
+      <label id="opt-rho">ρ = <span id="syn-rho-v">0.6</span><input id="syn-rho" type="range" min="-0.99" max="0.99" step="0.01" value="0.6"></label>
+      <label>n<select id="syn-n"><option>10</option><option>30</option><option selected>100</option><option>1000</option></select></label>
+      <label>Seed<input id="syn-seed" type="number" value="2026"></label></span>
+    <label style="flex-direction:row;align-items:center;gap:6px"><input id="show-res" type="checkbox"> show residuals</label>
+  </div>
+  <div id="opt-custom" hidden style="margin-top:10px">
+    <label class="caption" for="custom-csv">CSV with a header row (made-up example: hosts, open ports, known vulnerabilities)</label>
+    <textarea id="custom-csv" spellcheck="false"></textarea>
+    <div class="controls" style="margin-top:6px"><label>X<select id="custom-x"></select></label><label>Y<select id="custom-y"></select></label>
+      <button id="custom-run" class="primary">Analyse</button></div>
+  </div>
+</div>
+<div id="results">
+  <div id="scatter" class="single-chart"></div>
+  <div class="stat-row" id="stats"></div>
+  <div class="chart-title">The two regression lines</div>
+  <div class="table-wrap"><table><thead><tr><th>Regression</th><th>slope</th><th>intercept</th><th>equation</th></tr></thead><tbody id="lines"></tbody></table></div>
+  <p class="caption" id="decomp"></p>
+  <div class="chart-title">Verification: r = sign · √(b · b′)</div>
+  <div class="table-wrap"><table><tbody id="verify"></tbody></table></div>
+  <p id="reading"></p>
+</div>
+<p class="caption">Datasets: Galton's family data (481 father–son pairs); Anscombe's quartet (1973); 2,000 random connections from NSL-KDD (the dataset of HW6);
+synthetic samples generated in the browser; or your own CSV. All computations agree with SciPy's <span class="mono">linregress</span> to all printed digits.</p>
+
+<!-- ======================================================================= -->
+<h2 id="independence">5. Independence implies uncorrelation <span class="tag req">required</span></h2>
+<p><b>Theorem.</b> Let X and Y be random variables with finite means. If X and Y are independent, then E[XY] = E[X]·E[Y], hence Cov(X, Y) = 0; if moreover
+0 &lt; Var X, Var Y &lt; ∞, then ρ(X, Y) = 0.</p>
+<div class="proof">
+<b>Proof (discrete case).</b> Independence means P(X = x, Y = y) = P(X = x)·P(Y = y) for all x, y. Then
+<div class="formula-box" style="margin:8px 0">E[XY] = Σₓ Σ_y x·y·P(X = x, Y = y) = Σₓ Σ_y x·y·P(X = x)·P(Y = y) = (Σₓ x·P(X = x)) · (Σ_y y·P(Y = y)) = E[X]·E[Y]</div>
+The double sum can be split into a product (and rearranged) because it converges absolutely: Σₓ Σ_y |x||y| P(X = x) P(Y = y) = E|X|·E|Y| &lt; ∞.<br>
+<b>Continuous case.</b> The joint density factorises, f(x, y) = fₓ(x)·f_y(y), and by Fubini–Tonelli
+∬ x y fₓ(x) f_y(y) dx dy = ∫ x fₓ(x) dx · ∫ y f_y(y) dy = E[X]·E[Y].<br>
+<b>General case.</b> For indicators, E[1_A(X)·1_B(Y)] = P(X ∈ A, Y ∈ B) = P(X ∈ A)P(Y ∈ B) is exactly the definition of independence; by linearity the identity extends
+to simple functions, and by monotone convergence to all integrable functions of X and of Y.<br>
+<b>Conclusion.</b> Cov(X, Y) = E[XY] − E[X]E[Y] = 0, and ρ = Cov/(σₓσ_y) = 0. <span class="qed">∎</span>
+</div>
+<p>The same argument shows more: independence gives E[g(X)·h(Y)] = E[g(X)]·E[h(Y)] for <i>every</i> pair of functions g, h. Uncorrelation only asks this for g(x) = x and
+h(y) = y. In fact X and Y are independent if and only if Cov(g(X), h(Y)) = 0 for all bounded functions g, h — which is why uncorrelation is much weaker.</p>
+<h3>The converse is false</h3>
+<p>Let X be uniform on {−1, 0, 1} and Y = X². Then E[X] = 0 and E[XY] = E[X³] = (−1 + 0 + 1)/3 = 0, so Cov(X, Y) = 0: X and Y are uncorrelated. But Y is a function of X,
+and the joint distribution does not factorise:</p>
+<div class="grid2" style="align-items:center">
+  <div class="table-wrap"><table id="cx-table"></table></div>
+  <div><p>P(X = 0, Y = 1) = 0, but P(X = 0)·P(Y = 1) = 1/3 · 2/3 = 2/9 ≠ 0. Knowing X determines Y exactly, so they are completely dependent. The dependence
+  is non-linear (a parabola, symmetric around 0), and the linear measure r cannot see it — the dataset “Y = X² + noise” above shows the same thing on data.</p></div>
+</div>
+<p><b>When the converse does hold.</b> If (X, Y) is <i>jointly</i> normal, ρ = 0 makes the bivariate normal density factorise, so uncorrelated ⇔ independent. This needs
+joint normality: two variables that are each normal can still be uncorrelated and dependent.</p>
+<h3>In samples: r is not exactly 0 <span class="tag ours">extension</span></h3>
+<p>Even for independent variables the <i>sample</i> correlation fluctuates around 0, with standard deviation ≈ 1/√(n − 1) — the √n of HW7 again. To decide whether an
+observed r reflects a real correlation, one tests H₀: ρ = 0 with t = r·√(n − 2)/√(1 − r²) ~ t<sub>n−2</sub> (the p-value shown in §4). Here X is normal and Y exponential,
+generated independently. For very small n the distribution of r is far from normal (it is bounded in [−1, 1] and flat), so the normal curve only fits from
+moderate n onwards:</p>
+<div class="card">
+  <div class="controls"><label>n per sample<select id="ind-n"><option>5</option><option selected>20</option><option>100</option><option>1000</option></select></label>
+    <button id="ind-run" class="primary">Simulate</button></div>
+  <div id="ind-chart" class="single-chart"></div>
+  <div class="stat-row" id="ind-stats"></div>
+</div>
+
+<!-- ======================================================================= -->
+<h2 id="security">6. Security reading <span class="tag ours">extension</span></h2>
+<ul>
+<li><b>Redundant features.</b> In NSL-KDD, the SYN-error rates to the same host and to the same service have r ≈ 0.99: for a detection model they are almost the same
+feature. Correlation analysis is a standard first step of feature selection — redundant inputs add no information and make linear models unstable.</li>
+<li><b>Heavy tails.</b> Traffic volumes are dominated by a few huge transfers. In the NSL-KDD sample, bytes sent and received have r = 0.74 — but removing <i>one</i>
+connection out of 2,000 (a 7 MB transfer) drops r to about 0. A correlation that rests on a single point says nothing about the other 1,999. Security data are often heavy-tailed:
+check the influence of extreme points, and prefer rank correlation or a log scale.</li>
+<li><b>Regression to the mean in evaluations.</b> If the departments that scored worst in a phishing test get extra training, they will usually improve at the next test
+— even if the training does nothing, because extreme scores are partly bad luck and the next score regresses toward the mean. Judging an intervention requires a
+comparison group, not a before/after of the worst performers.</li>
+<li><b>Correlation is not causation</b> (HW6 §6). In the made-up host example, open ports and vulnerabilities are correlated because both grow with how much software a
+host runs: closing ports does not remove vulnerabilities in the installed software.</li>
+<li><b>Prediction.</b> A regression line is a forecasting tool (e.g. expected alert volume from traffic volume, capacity planning) and the residuals are anomaly signals:
+an observation far from the line is unusual <i>given</i> the other variable.</li>
+</ul>
+
+<!-- ======================================================================= -->
+<h2 id="conclusions">7. Conclusions</h2>
+<ol>
+<li>The least-squares line of Y on X has b = Sxy/Sxx and a = ȳ − b·x̄; the line of X on Y has b′ = Sxy/Syy and a′ = x̄ − b′·ȳ. Both pass through (x̄, ȳ) and coincide only
+if |r| = 1.</li>
+<li>b·b′ = r², so r is the geometric mean of the two slopes with their common sign — verified on every dataset to rounding error.</li>
+<li>Correlation and regression are two views of the same quantity: the slope in standard units is r, R² = r², and |r| &lt; 1 produces regression to the mean.</li>
+<li>Independence implies E[XY] = E[X]E[Y] and hence zero correlation; the converse fails (Y = X²) and holds only in special cases such as joint normality.</li>
+<li>r measures linear association only and is fragile with outliers: plot the data (Anscombe) and check the rank correlation.</li>
+</ol>
+
+<!-- ======================================================================= -->
+<h2 id="refs">References</h2>
+<ul style="font-size:.9rem">
+<li>F. Galton, <i>Regression towards mediocrity in hereditary stature</i>, Journal of the Anthropological Institute 15, 1886. Data: R package HistData,
+<i>GaltonFamilies</i> (J. A. Hanley's transcription of Galton's notebook), via <a href="https://github.com/vincentarelbundock/Rdatasets">Rdatasets</a>.</li>
+<li>F. J. Anscombe, <i>Graphs in statistical analysis</i>, The American Statistician 27(1), 1973. Data: R dataset <i>anscombe</i>, via Rdatasets.</li>
+<li>K. Pearson, <i>Mathematical contributions to the theory of evolution III: regression, heredity and panmixia</i>, Philosophical Transactions A 187, 1896.</li>
+<li>G. Casella, R. L. Berger, <i>Statistical Inference</i>, 2nd ed., Duxbury, 2002 — covariance, independence, least squares.</li>
+<li>D. Freedman, R. Pisani, R. Purves, <i>Statistics</i>, 4th ed., Norton, 2007 — regression to the mean, the two regression lines.</li>
+<li>M. Tavallaee et al., <i>A detailed analysis of the KDD CUP 99 data set</i>, IEEE CISDA 2009 — NSL-KDD.</li>
+</ul>
+
+<footer>
+  Data: <a href="data/galton-father-son.csv">galton-father-son.csv</a> · <a href="data/anscombe.csv">anscombe.csv</a> · <a href="data/nsl-kdd-numeric-2000.csv">nsl-kdd-numeric-2000.csv</a>.<br>
+  Source: <a href="js/regression.js">regression.js</a> · <a href="js/app.js">app.js</a> (+ HW7 <a href="../hw7/js/bayes.js">bayes.js</a>, HW3 <a href="../hw3/js/rng.js">rng.js</a>,
+  <a href="../hw3/js/charts4.js">charts4.js</a>). Everything runs in your browser.<br>
+  Developed with the support of an AI assistant (Claude) used as a tutor; design choices, results and interpretations were reviewed and discussed by the author.
+</footer>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
