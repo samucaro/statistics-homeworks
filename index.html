@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics Homeworks</title>
+<meta name="description" content="Homeworks for the Statistics course, MSc in Cybersecurity, Sapienza University of Rome, A.A. 2026/27.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <h1>Statistics — Homeworks</h1>
+  <p class="lead">MSc in Cybersecurity · Sapienza University of Rome · A.A. 2026/27</p>
+</header>
+<ul class="hw-list">
+  <li class="card">
+    <a href="hw1/">HW1 — From private key to Ethereum address</a>
+    <div class="caption"><b>Part 1:</b> scalar multiplication on y² = x³ + 7 (mod 17), double-and-add, step-by-step visualisation,
+    statistical properties of the outputs, cryptography &amp; statistics in Bitcoin and Ethereum.<br>
+    <b>Part 2:</b> BIP-39, BIP-32, BIP-44, secp256k1, Keccak-256, EIP-55 — a live pipeline from mnemonic to checksummed address,
+    statistical properties of each step, SHA-2 vs Keccak/SHA-3, historical context.</div>
+  </li>
+  <li class="card">
+    <a href="hw2/">HW2 — Toy elliptic-curve encryption vs the Caesar cipher</a>
+    <div class="caption">EC-ElGamal on secp256k1 with a restricted private key, the Caesar cipher, statistical cryptanalysis
+    (χ², n-grams, unicity distance), brute-force and baby-step giant-step attacks, design flaws.</div>
+  </li>
+  <li class="card">
+    <a href="hw3/">HW3 — Penetration scores as random walks: LLN and CLT</a>
+    <div class="caption">n systems and m attackers with Bernoulli or Rademacher increments: total, average and normalised score,
+    variance scaling, law of large numbers, central limit theorem (with exact Berry–Esseen check), aggregate risk.</div>
+  </li>
+  <li class="card">
+    <a href="hw4/">HW4 — Welford's recurrences and the sampling mean and variance</a>
+    <div class="caption"><b>Ex. 1:</b> derivation and 3-line code of Welford's recurrences, worked example, numerical stability.<br>
+    <b>Ex. 2:</b> m hackers × n systems with scores in [0, 10]: average sampling mean and variance vs μ and σ², bias, effect of n.</div>
+  </li>
+  <li class="card">
+    <a href="hw5/">HW5 — Riemann vs Lebesgue integration, and the normal CDF</a>
+    <div class="caption"><b>Ex. 1:</b> domain vs range partitions on regular, unbounded and pathological functions (Dirichlet, Thomae): accuracy, convergence, cost.<br>
+    <b>Ex. 2:</b> Φ via quadrature, erf series, tail continued fraction and a hybrid method at double precision; Liouville's theorem and the error function.</div>
+  </li>
+  <li class="card">
+    <a href="hw6/">HW6 — Contingency tables, independence and the χ² test</a>
+    <div class="caption">Contingency tables built from raw records (NSL-KDD intrusion data, Berkeley 1973 admissions, synthetic, your own CSV): marginal and
+    conditional frequencies, expected counts, χ² and p-value, permutation test, Simpson's paradox, association vs causality.</div>
+  </li>
+  <li class="card">
+    <a href="hw7/">HW7 — Modes of convergence, and Bayesian inference</a>
+    <div class="caption"><b>Part 1:</b> almost sure, in probability, mean-square and in-distribution convergence with counterexamples; their role in the LLN, CLT and
+    inference; why √n (additivity of variance, independence).<br>
+    <b>Part 2:</b> conditional probability, Bayes' theorem, prior–likelihood–posterior: IDS base-rate fallacy, phishing click rate (Beta–Binomial), sequential learning.</div>
+  </li>
+  <li class="card">
+    <a href="hw8/">HW8 — Correlation and regression</a>
+    <div class="caption">Correlation, the least-squares solution for a and b, both regression lines, r as the geometric mean of the two slopes (Galton, Anscombe,
+    NSL-KDD, synthetic, your CSV), and the proof that independence implies uncorrelation.</div>
+  </li>
+  <li class="card">
+    <a href="hw9/">HW9 — Poisson process, quadratic regression, Cauchy–Schwarz</a>
+    <div class="caption">A Poisson process simulated from its definition: exponential interarrival times, Erlang arrival times and Poisson counts against theory, with
+    proofs; the least-squares parabola and when R² equals r²; proofs of the Cauchy–Schwarz and Hölder inequalities.</div>
+  </li>
+</ul>
+<footer>Each homework is a static page with client-side JavaScript; no data is collected.</footer>
+</div>
+</body>
+</html>
