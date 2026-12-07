@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HW9 · Poisson, Parabola, Inequalities</title>
+<meta name="description" content="Ex. 1: simulation of a Poisson process from its definition, empirical vs theoretical arrival and interarrival times, with proofs. Ex. 2: least-squares parabola and R² vs the squared Pearson correlation. Ex. 1.B: proofs of the Cauchy–Schwarz and Hölder inequalities.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="css/hw9.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <div class="crumb"><a href="../">Statistics · Homeworks</a> / HW9</div>
+  <h1>Homework 9 — Poisson process, quadratic regression and the Cauchy–Schwarz inequality</h1>
+  <p class="lead">Statistics · MSc in Cybersecurity, Sapienza University of Rome · A.A. 2026/27</p>
+  <nav class="toc" aria-label="Exercise 1">
+    <b class="toc-part">Ex. 1 — Poisson process</b>
+    <a href="#pp-def">1. Definition</a><a href="#pp-theory">2. Theorems and proofs</a><a href="#pp-sim">3. Simulation design</a>
+    <a href="#pp-results">4. Empirical vs theoretical</a><a href="#pp-security">5. Security reading</a>
+  </nav>
+  <nav class="toc" aria-label="Exercise 2">
+    <b class="toc-part">Ex. 2 — Regression with a parabola</b>
+    <a href="#rg-ls">6. Least-squares parabola</a><a href="#rg-r2">7. R² beyond the straight line</a><a href="#rg-lab">8. Analysis</a>
+  </nav>
+  <nav class="toc" aria-label="Exercise 1.B">
+    <b class="toc-part">Ex. 1.B — Inequalities</b>
+    <a href="#cs">9. Cauchy–Schwarz</a><a href="#holder">10. Hölder</a><a href="#conclusions">11. Conclusions</a><a href="#refs">References</a>
+  </nav>
+  <p style="font-size:.85rem">
+    Legend: <span class="tag req">required</span> asked by the assignment ·
+    <span class="tag opt">optional</span> optional in the assignment ·
+    <span class="tag ours">extension</span> my addition
+  </p>
+</header>
+
+<!-- ======================================================================= -->
+<div class="part-banner" id="part1">
+  <span class="part-label">Exercise 1</span>
+  <h2 class="part-title">The Poisson process</h2>
+  <p class="caption">Simulate a Poisson process with rate λ, compare empirical and theoretical laws of arrival and interarrival times, and prove the theoretical results.</p>
+</div>
+
+<h2 id="pp-def">1. Definition</h2>
+<p><b>Why.</b> Many security events arrive “at random” in time: login attempts, connection requests, alerts, vulnerability reports. The Poisson process is the
+baseline model for events that occur independently and at a constant average rate, and the reference against which bursts or regular patterns are recognised.</p>
+<p>A counting process {N(t), t ≥ 0} — N(t) = number of events in [0, t] — is a <b>Poisson process with rate λ &gt; 0</b> if:</p>
+<div class="formula-box">
+(i) N(0) = 0;<br>
+(ii) <b>independent increments</b>: counts in disjoint time intervals are independent;<br>
+(iii) <b>stationary increments</b>: the law of N(s + h) − N(s) depends only on h;<br>
+(iv) P(N(h) = 1) = λh + o(h)  and  P(N(h) ≥ 2) = o(h)  as h → 0  (events arrive one at a time, at rate λ).
+</div>
+<p>Arrival times: S₀ = 0, Sₙ = time of the n-th event. Interarrival times: Tₙ = Sₙ − Sₙ₋₁, so Sₙ = T₁ + … + Tₙ. Note the duality
+<b>{Sₙ ≤ t} = {N(t) ≥ n}</b>: the n-th event has happened by time t exactly when at least n events have occurred by t.</p>
+
+<h2 id="pp-theory">2. Theorems and proofs <span class="tag req">required</span></h2>
+<div class="proof"><b>Theorem 1.</b> N(t) ~ Poisson(λt): P(N(t) = n) = e^{−λt}(λt)ⁿ/n!.<br>
+<b>Proof.</b> Let Pₙ(t) = P(N(t) = n). By independent and stationary increments, and (iv),<br>
+P₀(t + h) = P(N(t) = 0)·P(no event in (t, t+h]) = P₀(t)(1 − λh + o(h)) ⇒ P₀′(t) = −λP₀(t), P₀(0) = 1 ⇒ <b>P₀(t) = e^{−λt}</b>.<br>
+For n ≥ 1, reaching n by t + h requires n by t and none in (t, t+h], or n − 1 by t and one in (t, t+h] (two or more has probability o(h)):<br>
+Pₙ(t + h) = Pₙ(t)(1 − λh) + Pₙ₋₁(t)λh + o(h) ⇒ Pₙ′(t) = −λPₙ(t) + λPₙ₋₁(t), Pₙ(0) = 0.<br>
+Multiplying by e^{λt}: (e^{λt}Pₙ(t))′ = λe^{λt}Pₙ₋₁(t). If Pₙ₋₁(t) = e^{−λt}(λt)ⁿ⁻¹/(n−1)!, then (e^{λt}Pₙ)′ = λⁿtⁿ⁻¹/(n−1)!, so e^{λt}Pₙ(t) = (λt)ⁿ/n!.
+By induction the claim holds for all n. <span class="qed">∎</span><br>
+<span class="muted">Mean and variance: E[N(t)] = Var N(t) = λt.</span></div>
+
+<div class="proof"><b>Theorem 2.</b> The interarrival times T₁, T₂, … are <b>independent</b> and <b>Exponential(λ)</b>: P(Tₖ &gt; t) = e^{−λt}, density λe^{−λt}, mean 1/λ, variance 1/λ².<br>
+<b>Proof.</b> For T₁: P(T₁ &gt; t) = P(N(t) = 0) = e^{−λt}. For the joint law, take 0 &lt; s₁ &lt; s₂ &lt; … &lt; sₙ and small ds₁, …, dsₙ. The event
+“S₁ ∈ [s₁, s₁ + ds₁], …, Sₙ ∈ [sₙ, sₙ + dsₙ]” means: no event in (0, s₁), one in [s₁, s₁+ds₁], none in (s₁+ds₁, s₂), one in [s₂, s₂+ds₂], … These intervals are disjoint,
+so by (ii)–(iv) and Theorem 1 the probability is the product<br>
+e^{−λs₁}·λds₁·e^{−λ(s₂−s₁)}·λds₂ ⋯ e^{−λ(sₙ−sₙ₋₁)}·λdsₙ + o(ds) = <b>λⁿ e^{−λsₙ} ds₁⋯dsₙ</b>.<br>
+So (S₁, …, Sₙ) has joint density λⁿe^{−λsₙ} on 0 &lt; s₁ &lt; … &lt; sₙ. The map tₖ = sₖ − sₖ₋₁ has Jacobian 1 and sₙ = t₁ + … + tₙ, so (T₁, …, Tₙ) has density<br>
+λⁿ e^{−λ(t₁ + … + tₙ)} = ∏ₖ λe^{−λtₖ}, tₖ &gt; 0 — a product of Exponential(λ) densities: the Tₖ are i.i.d. Exp(λ). <span class="qed">∎</span></div>
+
+<div class="proof"><b>Theorem 3.</b> The n-th arrival time Sₙ has the <b>Erlang(n, λ)</b> (Gamma) law: density λⁿtⁿ⁻¹e^{−λt}/(n−1)!, mean n/λ, variance n/λ².<br>
+<b>Proof.</b> By the duality, P(Sₙ ≤ t) = P(N(t) ≥ n) = 1 − Σ_{j=0}^{n−1} e^{−λt}(λt)^j/j!. Differentiating term by term,<br>
+d/dt [e^{−λt}(λt)^j/j!] = λe^{−λt}(λt)^{j−1}/(j−1)! − λe^{−λt}(λt)^j/j!, and the sum over j = 0…n−1 telescopes to −λe^{−λt}(λt)ⁿ⁻¹/(n−1)!. Hence
+f_{Sₙ}(t) = λe^{−λt}(λt)ⁿ⁻¹/(n−1)!. Mean and variance follow from Sₙ = T₁ + … + Tₙ with independent terms (Theorem 2): n/λ and n/λ². <span class="qed">∎</span></div>
+
+<div class="proof"><b>Theorem 4 (memorylessness).</b> P(T &gt; s + t | T &gt; s) = P(T &gt; t) for all s, t ≥ 0.<br>
+<b>Proof.</b> P(T &gt; s + t)/P(T &gt; s) = e^{−λ(s+t)}/e^{−λs} = e^{−λt}. Having waited s without an event tells nothing about the remaining wait. Conversely, the exponential is the
+only continuous law with this property: G(t) = P(T &gt; t) must satisfy G(s + t) = G(s)G(t), whose only monotone solutions are G(t) = e^{−λt}. <span class="qed">∎</span></div>
+
+<div class="proof"><b>Theorem 5 (conditional uniformity)</b> <span class="tag ours">extension</span>. Given N(T) = n, the arrival times (S₁, …, Sₙ) are distributed as the sorted values of n independent
+Uniform(0, T) variables.<br>
+<b>Proof.</b> By the computation of Theorem 2, P(S₁ ∈ ds₁, …, Sₙ ∈ dsₙ, N(T) = n) = λⁿe^{−λsₙ}·e^{−λ(T−sₙ)} ds₁⋯dsₙ = λⁿe^{−λT} ds₁⋯dsₙ (no event in (sₙ, T]).
+Dividing by P(N(T) = n) = e^{−λT}(λT)ⁿ/n! gives the constant density n!/Tⁿ on 0 &lt; s₁ &lt; … &lt; sₙ &lt; T, which is the density of the order statistics of n uniforms. <span class="qed">∎</span></div>
+
+<h2 id="pp-sim">3. Simulation design <span class="tag req">required</span></h2>
+<p>The usual shortcut — generate exponential gaps and add them — would make the comparison with the exponential law circular: it would only confirm what was put in.
+Here the process is built in two ways that <b>never draw an exponential number</b>, and the exponential and Erlang laws must emerge from the simulation:</p>
+<ul>
+<li><b>From the definition:</b> time is cut into slots of width Δ with λΔ = 0.001; each slot independently contains an arrival with probability λΔ. This is axioms (ii)–(iv)
+with dt = Δ, and converges to the Poisson process as Δ → 0.</li>
+<li><b>From Theorem 5:</b> draw N(T) ~ Poisson(λT) by inverting its CDF, then place N(T) uniform points in [0, T] and sort them. Much faster, and a check of Theorem 5.</li>
+</ul>
+<p>The horizon T is chosen so long that every path contains at least 10 arrivals with overwhelming probability, and the analysis uses the first 10 arrivals of each path.
+Why this matters is shown at the end of §4.</p>
+
+<h2 id="pp-results">4. Empirical vs theoretical distributions <span class="tag req">required</span></h2>
+<div class="card">
+  <div class="controls">
+    <label>Rate λ (events per minute)<select id="pp-lambda"><option>0.5</option><option>1</option><option selected>2</option><option>5</option></select></label>
+    <label>Realisations m<select id="pp-m"><option>500</option><option selected>2000</option><option>10000</option></select></label>
+    <label>Construction<select id="pp-method"><option value="slots">From the definition (Bernoulli slots)</option><option value="order">Poisson count + sorted uniforms</option></select></label>
+    <label>Seed<input id="pp-seed" type="number" value="9"></label>
+    <button id="pp-run" class="primary">Simulate</button>
+  </div>
+  <div class="progress"><div id="pp-progress"></div></div>
+  <p id="pp-info" class="caption"></p>
+  <div class="chart-title">Sample paths of the counting process</div><div id="pp-paths" class="single-chart"></div>
+  <h3>Interarrival times Tₖ vs Exponential(λ)</h3>
+  <div id="pp-gaps" class="single-chart"></div>
+  <div class="stat-row" id="pp-gap-stats"></div>
+  <h3>Arrival times Sₖ vs Erlang(k, λ)</h3>
+  <div class="dist-row" id="pp-arrivals"></div>
+  <div class="table-wrap"><table id="pp-arr-table"></table></div>
+  <h3>Counts N(t₀) vs Poisson(λt₀)</h3>
+  <div id="pp-counts" class="single-chart"></div>
+  <div class="stat-row" id="pp-count-stats"></div>
+  <h3>A pitfall: pooling all gaps seen in a fixed window <span class="tag ours">extension</span></h3>
+  <div class="stat-row" id="pp-bias"></div>
+</div>
+<p><b>Reading.</b> With both constructions the interarrival times match the exponential law (KS p-values large, mean 1/λ, variance 1/λ², memorylessness, no correlation
+between successive gaps), the arrival times Sₖ match the Erlang laws, and the counts match the Poisson law with variance equal to the mean. The only systematic difference
+of the slot construction is a discretisation of order Δ, invisible at λΔ = 0.001.</p>
+<p><b>The pitfall.</b> If one collects <i>all</i> complete gaps observed inside a short window [0, W] and pools them, the sample is <b>biased toward short gaps</b> and the KS test
+rejects the exponential law even though the process is exactly Poisson. Two selection effects cause it: the gap that straddles W is cut off and never recorded, and
+realisations that happen to have many short gaps contribute many values, while those with long gaps contribute few. Fixing the <i>number</i> of gaps (the first 10 of each
+path) instead of the <i>window</i> removes the bias. The same error occurs when inter-event times are measured on log extracts of fixed length.</p>
+
+<h2 id="pp-security">5. Security reading <span class="tag ours">extension</span></h2>
+<ul>
+<li><b>Baselines and thresholds.</b> If failed logins on a service arrive as a Poisson process with rate λ, the number in a minute is Poisson(λ): an alert threshold with a
+chosen false-alarm rate is a quantile of that law (and its tail must be computed accurately, as in HW5).</li>
+<li><b>Bursts.</b> Real attack traffic is rarely Poisson: brute-force tools and scans produce bursts, so counts are <b>overdispersed</b> (variance much larger than the mean).
+The index of dispersion Var/Mean, equal to 1 for a Poisson process, is a simple burst indicator.</li>
+<li><b>Beaconing.</b> Malware calling its command-and-control server at fixed intervals produces interarrival times that are far too <b>regular</b> for an exponential law
+(coefficient of variation near 0, instead of 1). Testing gaps against the exponential is a standard way to spot automated, periodic traffic among human activity.</li>
+</ul>
+
+<!-- ======================================================================= -->
+<div class="part-banner" id="part2">
+  <span class="part-label">Exercise 2</span>
+  <h2 class="part-title">Regression with a parabola, and R²</h2>
+  <p class="caption">The least-squares exercise of HW8 with ŷ = a + b·x + c·x²: when does R² coincide with the square of Pearson's r?</p>
+</div>
+
+<h2 id="rg-ls">6. The least-squares parabola <span class="tag req">required</span></h2>
+<p>We minimise Q(a, b, c) = Σᵢ (yᵢ − a − b·xᵢ − c·xᵢ²)². Q is a convex quadratic in (a, b, c), so the minimum is where all three partial derivatives vanish:</p>
+<div class="formula-box">
+∂Q/∂a = 0:  Σyᵢ    = a·n    + b·Σxᵢ   + c·Σxᵢ²<br>
+∂Q/∂b = 0:  Σxᵢyᵢ  = a·Σxᵢ  + b·Σxᵢ²  + c·Σxᵢ³<br>
+∂Q/∂c = 0:  Σxᵢ²yᵢ = a·Σxᵢ² + b·Σxᵢ³  + c·Σxᵢ⁴<br>
+<span class="lbl">matrix form, with the design matrix X whose rows are (1, xᵢ, xᵢ²)</span><br>
+(XᵀX)·β = Xᵀy,   β = (a, b, c)ᵀ  — unique solution when x takes at least 3 distinct values
+</div>
+<p>The same equations with only the first two rows and columns give the line of HW8. <b>Numerical care:</b> with x around 1,000, x⁴ is around 10¹², and the normal equations mix
+numbers of very different size (an ill-conditioned system). The implementation solves them in the standardised variable u = (x − x̄)/s with partial pivoting and
+converts the coefficients back — the same lesson as Welford's algorithm in HW4. The results match NumPy's <span class="mono">polyfit</span> to all printed digits.</p>
+
+<h2 id="rg-r2">7. R² beyond the straight line <span class="tag req">required</span></h2>
+<div class="formula-box">SST = Σ(yᵢ − ȳ)²,   SSE = Σ(yᵢ − ŷᵢ)²,   SSR = Σ(ŷᵢ − ȳ)²,      <b>R² = 1 − SSE/SST</b></div>
+<div class="proof"><b>Facts valid for any least-squares fit that includes an intercept</b> (line, parabola, any polynomial).<br>
+① <b>SST = SSR + SSE.</b> The normal equations say the residuals eᵢ = yᵢ − ŷᵢ are orthogonal to every column of X: Σeᵢ = 0, Σeᵢxᵢ = 0, Σeᵢxᵢ² = 0. Since ŷ − ȳ is a combination of
+those columns, Σeᵢ(ŷᵢ − ȳ) = 0, and the cross term vanishes in Σ(yᵢ − ȳ)² = Σ((ŷᵢ − ȳ) + eᵢ)². Hence R² = SSR/SST ∈ [0, 1].<br>
+② <b>R² = corr(y, ŷ)².</b> From ①, Σ(yᵢ − ȳ)(ŷᵢ − ȳ) = Σ(ŷᵢ − ȳ)² = SSR, so corr(y, ŷ)² = SSR²/(SST·SSR) = SSR/SST = R². R² is the square of the <b>multiple correlation</b> between
+y and the fitted values.<br>
+③ <b>For the straight line</b>, ŷ = a + bx is a linear function of x, so corr(y, ŷ) = ±corr(y, x): <b>R²_line = r²</b> (as found in HW8). <span class="qed">∎</span></div>
+<p><b>Differences from the linear case.</b></p>
+<ul>
+<li>For the parabola, R² = corr(y, ŷ)² is <b>not</b> the square of any correlation between x and y: ŷ is not a linear function of x.</li>
+<li><b>R²_parabola ≥ R²_line = r²</b> always: the line is the parabola with c = 0, so the minimum over (a, b, c) cannot be larger than over (a, b). Adding terms can only increase
+R², even when they fit noise — hence the <b>adjusted R²</b> 1 − (1 − R²)(n − 1)/(n − p) (p parameters) and the <b>F-test</b> for c = 0, which ask whether the gain is larger than
+what an extra parameter buys by chance.</li>
+<li>R² can be large while r ≈ 0: for y = x² on a symmetric range, r ≈ 0 but the parabola explains almost everything. A small r means “no <i>linear</i> relation”, not “no relation”.</li>
+<li>Without an intercept fact ① fails, and the usual R² can even be negative; software then reports an uncentred R², which is not comparable.</li>
+</ul>
+<div class="proof"><b>When does R²_parabola = r²?</b> Exactly when the optimal c is 0, i.e. when x² adds nothing once x is in the model. Quantitatively (Frisch–Waugh–Lovell):
+regress y on (1, x) with residuals e_y, and x² on (1, x) with residuals e_z; let r_p = corr(e_y, e_z), the <b>partial correlation</b> of y and x² given x. Then
+<div class="formula-box key" style="margin:8px 0">SSE_parabola = SSE_line · (1 − r_p²)    ⇔    R²_parabola = r² + (1 − r²)·r_p²</div>
+so R²_parabola = r² if and only if r_p = 0 (equivalently Σ e_yᵢ·xᵢ² = 0, or c = 0), or r² = 1 (the points already lie on a line). In data with noise this never holds exactly: some
+small gain always appears, and the F-test (equal to the square of the t-statistic of c) decides whether it is real. <span class="qed">∎</span></div>
+
+<h2 id="rg-lab">8. Analysis <span class="tag req">required</span></h2>
+<div class="card">
+  <div class="controls">
+    <label>Dataset<select id="rg-ds">
+      <option value="synthetic" selected>Synthetic: y = 1 + 0.5x + c·x² + noise</option>
+      <option value="square">Y = X² + noise on a symmetric range (HW8 §5)</option>
+      <option value="ansII">Anscombe's set II (HW8)</option>
+      <option value="galton">Galton: father vs son height (HW8)</option>
+      <option value="custom">Your data: paste a CSV</option></select></label>
+    <span id="rg-opt-syn" class="controls">
+      <label>c = <span id="rg-c-v">0.3</span><input id="rg-c" type="range" min="-1" max="1" step="0.05" value="0.3"></label>
+      <label>noise σ = <span id="rg-noise-v">1</span><input id="rg-noise" type="range" min="0" max="4" step="0.1" value="1"></label>
+      <label>x range<select id="rg-range"><option value="sym">symmetric [−3, 3]</option><option value="pos">positive [0, 6]</option></select></label>
+      <label>n<select id="rg-n"><option>20</option><option selected>60</option><option>300</option></select></label>
+      <label>Seed<input id="rg-seed" type="number" value="4"></label></span>
+  </div>
+  <div id="rg-opt-custom" hidden style="margin-top:10px">
+    <label class="caption" for="rg-csv">CSV with a header row (made-up example: daily alert counts of a growing incident)</label>
+    <textarea id="rg-csv" spellcheck="false"></textarea>
+    <div class="controls"><label>X<select id="rg-x"></select></label><label>Y<select id="rg-y"></select></label><button id="rg-run" class="primary">Analyse</button></div>
+  </div>
+  <div id="rg-plot" class="single-chart"></div>
+  <div class="table-wrap"><table id="rg-table"></table></div>
+  <div class="stat-row" id="rg-stats"></div>
+  <p id="rg-reading"></p>
+</div>
+
+<!-- ======================================================================= -->
+<div class="part-banner" id="part3">
+  <span class="part-label">Exercise 1.B</span>
+  <h2 class="part-title">The Cauchy–Schwarz and Hölder inequalities</h2>
+  <p class="caption">The inequality that keeps the correlation coefficient between −1 and 1, and its generalisation.</p>
+</div>
+
+<h2 id="cs">9. Cauchy–Schwarz: |x·y| ≤ ‖x‖·‖y‖ <span class="tag req">required</span></h2>
+<div class="proof"><b>Theorem.</b> For x, y ∈ ℝⁿ, |x·y| ≤ ‖x‖·‖y‖, with equality if and only if x and y are linearly dependent.<br>
+<b>Proof.</b> If y = 0 both sides are 0. Otherwise consider, for t ∈ ℝ,
+<div class="formula-box" style="margin:8px 0">p(t) = ‖x − t·y‖² = ‖x‖² − 2t(x·y) + t²‖y‖² ≥ 0</div>
+a quadratic in t that is never negative. It therefore has at most one real root, so its discriminant is not positive: 4(x·y)² − 4‖x‖²‖y‖² ≤ 0, i.e. (x·y)² ≤ ‖x‖²‖y‖².
+Taking square roots gives the claim. Equality means the discriminant is 0: p has a root t*, so ‖x − t*y‖ = 0 and x = t*·y. Conversely, if x = t·y both sides equal |t|‖y‖². <span class="qed">∎</span></div>
+<div class="card">
+  <div class="controls">
+    <label style="flex:1">x<input id="cs-x" type="text" value="3, 1, 4, 1, 5"></label>
+    <label style="flex:1">y<input id="cs-y" type="text" value="2, 7, 1, 8, 2"></label>
+    <label>Hölder p<select id="cs-p"><option>1.5</option><option selected>2</option><option>3</option><option>10</option></select></label>
+  </div>
+  <div id="cs-out"></div>
+  <div id="cs-chart" class="single-chart"></div>
+  <p class="caption" id="cs-random"></p>
+</div>
+<p><b>Where it matters for r.</b> With the centred vectors u = (xᵢ − x̄) and v = (yᵢ − ȳ), Pearson's r = u·v/(‖u‖‖v‖) (HW8). Cauchy–Schwarz gives <b>|r| ≤ 1</b>, with equality iff
+v = t·u, i.e. iff all points lie on a straight line — the normalisation that makes r an interpretable measure. The same proof with E[(X − tY)²] ≥ 0 gives
+(E[XY])² ≤ E[X²]E[Y²] and hence |ρ| ≤ 1 for random variables.</p>
+<p><b>Link with regression.</b> The minimiser t* = (x·y)/‖y‖² is the least-squares slope of x on y through the origin, and the minimum p(t*) = ‖x‖² − (x·y)²/‖y‖² is its
+residual sum of squares. “p(t*) ≥ 0” is the same statement as “a sum of squared residuals cannot be negative”, which is also why R² ≤ 1.</p>
+
+<h2 id="holder">10. Hölder's inequality <span class="tag opt">optional</span></h2>
+<div class="proof"><b>Theorem.</b> Let p, q &gt; 1 with 1/p + 1/q = 1. For x, y ∈ ℝⁿ,
+<div class="formula-box" style="margin:8px 0">Σᵢ |xᵢyᵢ| ≤ ‖x‖_p · ‖y‖_q,      ‖x‖_p = (Σ|xᵢ|ᵖ)^{1/p}</div>
+<b>Step 1 — Young's inequality:</b> for a, b ≥ 0, ab ≤ aᵖ/p + b^q/q. If a or b is 0 it is trivial. Otherwise, since log is concave and 1/p + 1/q = 1,
+log(aᵖ/p + b^q/q) ≥ (1/p)·log aᵖ + (1/q)·log b^q = log a + log b = log(ab); exponentiate.<br>
+<b>Step 2 — normalise:</b> if ‖x‖_p = 0 or ‖y‖_q = 0 the inequality is trivial. Otherwise set aᵢ = |xᵢ|/‖x‖_p and bᵢ = |yᵢ|/‖y‖_q, so Σaᵢᵖ = Σbᵢ^q = 1. By Young,
+Σ aᵢbᵢ ≤ Σ aᵢᵖ/p + Σ bᵢ^q/q = 1/p + 1/q = 1. Multiplying by ‖x‖_p‖y‖_q gives the claim. <span class="qed">∎</span><br>
+<b>Equality</b> holds iff |xᵢ|ᵖ and |yᵢ|^q are proportional (Young is an equality iff aᵖ = b^q).</div>
+<ul>
+<li><b>p = q = 2 gives Cauchy–Schwarz</b> (with |Σxᵢyᵢ| ≤ Σ|xᵢyᵢ|).</li>
+<li>Limiting case p = 1, q = ∞: Σ|xᵢyᵢ| ≤ (Σ|xᵢ|)·maxᵢ|yᵢ|.</li>
+<li><b>Probability version:</b> E|XY| ≤ (E|X|ᵖ)^{1/p}(E|Y|^q)^{1/q}. Consequences: if X ∈ Lᵖ and Y ∈ L^q then XY is integrable; the norms (E|X|ʳ)^{1/r} increase with r
+(Lyapunov), so L² ⊂ L¹ on a probability space — which is why “finite variance” (HW7) implies “finite mean”; and Minkowski's triangle inequality for Lᵖ norms.</li>
+</ul>
+
+<!-- ======================================================================= -->
+<h2 id="conclusions">11. Conclusions</h2>
+<ol>
+<li>A Poisson process built only from its axioms reproduces the proved laws: exponential, independent, memoryless interarrival times; Erlang arrival times; Poisson counts with
+variance equal to the mean. Measuring gaps in a fixed window biases them toward short values.</li>
+<li>For any least-squares fit with an intercept, R² = 1 − SSE/SST = corr(y, ŷ)². For the line this equals r²; for the parabola it is larger, and equals r² only when the
+partial correlation of y and x² given x is zero (c = 0). Extra terms always raise R², so adjusted R² and the F-test are needed to judge them.</li>
+<li>Cauchy–Schwarz, proved from the non-negativity of a quadratic, is what bounds r and ρ in [−1, 1]; Hölder generalises it to conjugate exponents through Young's inequality.</li>
+</ol>
+
+<!-- ======================================================================= -->
+<h2 id="refs">References</h2>
+<ul style="font-size:.9rem">
+<li>S. M. Ross, <i>Introduction to Probability Models</i>, 12th ed., Academic Press, 2019 — Poisson process, interarrival and arrival times, conditional uniformity.</li>
+<li>G. Grimmett, D. Stirzaker, <i>Probability and Random Processes</i>, 4th ed., Oxford University Press, 2020 — Poisson process from its axioms.</li>
+<li>W. Feller, <i>An Introduction to Probability Theory and Its Applications</i>, Vol. II, Wiley, 1971 — inspection paradox and sampling biases of waiting times.</li>
+<li>N. R. Draper, H. Smith, <i>Applied Regression Analysis</i>, 3rd ed., Wiley, 1998 — polynomial regression, R², extra-sum-of-squares F-test.</li>
+<li>R. Frisch, F. V. Waugh, <i>Partial time regressions as compared with individual trends</i>, Econometrica 1, 1933; M. Lovell, JASA 58, 1963 — partial regression.</li>
+<li>W. Rudin, <i>Real and Complex Analysis</i>, 3rd ed., McGraw-Hill, 1987 — Hölder and Minkowski inequalities.</li>
+</ul>
+
+<footer>
+  Source: <a href="js/poisson.js">poisson.js</a> · <a href="js/polyreg.js">polyreg.js</a> · <a href="js/app.js">app.js</a>
+  (+ HW8 data, HW7 <a href="../hw7/js/bayes.js">bayes.js</a>, HW3 <a href="../hw3/js/rng.js">rng.js</a>, <a href="../hw3/js/charts4.js">charts4.js</a>). Everything runs in your browser.<br>
+  Developed with the support of an AI assistant (Claude) used as a tutor; design choices, results and interpretations were reviewed and discussed by the author.
+</footer>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
