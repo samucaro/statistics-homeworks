@@ -14,6 +14,7 @@ published with GitHub Pages.
 | 7 | Modes of convergence (a.s., probability, L², distribution), LLN/CLT and √n; conditional probability, Bayes' theorem, prior/likelihood/posterior | [`hw7/`](hw7/) |
 | 8 | Correlation and regression: least squares, both regression lines, r = geometric mean of the slopes, independence ⇒ uncorrelation | [`hw8/`](hw8/) |
 | 9 | Poisson process (arrival/interarrival times vs theory, proofs), regression with a parabola and R² vs r², Cauchy–Schwarz and Hölder | [`hw9/`](hw9/) |
+| 10 | Geometric Brownian Motion and Ornstein–Uhlenbeck vs Brownian motion, Poisson limit of the Multinomial, Markov and Chebyshev inequalities | [`hw10/`](hw10/) |
 
 ## Structure
 
